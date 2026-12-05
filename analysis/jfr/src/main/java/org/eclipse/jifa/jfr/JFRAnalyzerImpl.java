@@ -28,6 +28,7 @@ import org.eclipse.jifa.jfr.request.DimensionBuilder;
 import org.eclipse.jifa.jfr.model.*;
 import org.eclipse.jifa.jfr.vo.Metadata;
 import org.eclipse.jifa.jfr.vo.FlameGraph;
+import org.eclipse.jifa.common.util.MdcAwareExecutor;
 import org.openjdk.jmc.common.item.IItem;
 import org.openjdk.jmc.common.item.IItemCollection;
 import org.openjdk.jmc.common.item.IItemIterable;
@@ -286,7 +287,7 @@ public class JFRAnalyzerImpl implements JFRAnalyzer {
 
         if (request.getParallelWorkers() > 1) {
             CountDownLatch countDownLatch = new CountDownLatch(extractors.size());
-            ExecutorService es = Executors.newFixedThreadPool(request.getParallelWorkers());
+            ExecutorService es = MdcAwareExecutor.wrap(Executors.newFixedThreadPool(request.getParallelWorkers()));
             extractors.forEach(item -> es.submit(() -> {
                 try {
                     doExtractorWork(events, item, r);
@@ -358,7 +359,7 @@ public class JFRAnalyzerImpl implements JFRAnalyzer {
     private void parseEventsParallel(List<IItem> list, int workers) throws Exception {
         listener.subTask("Transform Events");
         CountDownLatch countDownLatch = new CountDownLatch(list.size());
-        ExecutorService es = Executors.newFixedThreadPool(workers);
+        ExecutorService es = MdcAwareExecutor.wrap(Executors.newFixedThreadPool(workers));
         list.forEach(item -> es.submit(() -> {
             try {
                 this.parseEventItem(item);
