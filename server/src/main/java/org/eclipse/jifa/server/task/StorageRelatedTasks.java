@@ -57,6 +57,9 @@ public class StorageRelatedTasks extends ConfigurationAccessor {
 
     @Scheduled(initialDelay = 1, fixedDelay = 1, timeUnit = TimeUnit.MINUTES)
     public void cleanup() {
+        if (!config.isStorageMaintenanceEnabled()) {
+            return;
+        }
         if (!shouldClean()) {
             return;
         }
@@ -70,6 +73,9 @@ public class StorageRelatedTasks extends ConfigurationAccessor {
 
     @Scheduled(initialDelay = 10, fixedDelay = 10, timeUnit = TimeUnit.MINUTES)
     public void sync() throws Throwable {
+        if (!config.isStorageMaintenanceEnabled()) {
+            return;
+        }
         lockSupport.runUnderLockIfMaster(() -> {
             Map<FileType, Set<String>> map = storageService.getAllFiles();
             for (Map.Entry<FileType, Set<String>> entry : map.entrySet()) {
