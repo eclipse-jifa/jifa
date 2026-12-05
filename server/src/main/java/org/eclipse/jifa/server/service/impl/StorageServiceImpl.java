@@ -40,6 +40,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jifa.common.enums.CommonErrorCode;
 import org.eclipse.jifa.common.util.ExecutorFactory;
+import org.eclipse.jifa.common.util.MdcAwareExecutor;
 import org.eclipse.jifa.common.util.Validate;
 import org.eclipse.jifa.server.ConfigurationAccessor;
 import org.eclipse.jifa.server.domain.dto.FileTransferRequest;
@@ -123,7 +124,7 @@ public class StorageServiceImpl extends ConfigurationAccessor implements Storage
             }
         };
 
-        executor = ExecutorFactory.newExecutor("File Transfer");
+        executor = MdcAwareExecutor.wrap(ExecutorFactory.newExecutor("File Transfer"));
         available = true;
     }
 

@@ -60,6 +60,7 @@ public class JStackParser implements Parser {
         QUEUE = new LinkedBlockingDeque<>(128);
 
         int count = Math.max(2, Runtime.getRuntime().availableProcessors());
+        // Tasks run from a shared queue, so executor-level MDC wrapping does not apply here.
         ES = Executors.newFixedThreadPool(count);
         assert count >= 2;
 
