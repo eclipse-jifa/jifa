@@ -47,7 +47,6 @@ import org.eclipse.jifa.server.enums.FileType;
 import org.eclipse.jifa.server.service.CipherService;
 import org.eclipse.jifa.server.service.StorageService;
 import org.eclipse.jifa.server.support.FileTransferListener;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileOutputStream;
@@ -68,7 +67,6 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
-@Service
 public class StorageServiceImpl extends ConfigurationAccessor implements StorageService {
 
     private final CipherService cipherService;
