@@ -178,6 +178,13 @@ public class Configuration {
      */
     private boolean securityFiltersEnabled = true;
 
+    /**
+     * Origins allowed to open the STOMP endpoint. Default is any origin.
+     *
+     * Set this to the origins that serve the Jifa frontend.
+     */
+    private String[] stompAllowedOrigins = {"*"};
+
     @PostConstruct
     private void init() {
         if (role == Role.MASTER) {
