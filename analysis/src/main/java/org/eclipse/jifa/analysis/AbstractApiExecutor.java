@@ -28,6 +28,7 @@ import org.eclipse.jifa.analysis.support.MethodNameConverter;
 import org.eclipse.jifa.analysis.util.TypeParameterUtil;
 import org.eclipse.jifa.common.domain.exception.ErrorCodeException;
 import org.eclipse.jifa.common.util.ExecutorFactory;
+import org.eclipse.jifa.common.util.MdcAwareExecutor;
 import org.eclipse.jifa.common.util.Validate;
 
 import java.io.File;
@@ -77,7 +78,7 @@ public abstract class AbstractApiExecutor<Analyzer> implements ApiExecutor {
     protected AbstractApiExecutor() {
         loadApi();
 
-        executor = ExecutorFactory.newExecutor(this.getClass().getSimpleName() + " Executor");
+        executor = MdcAwareExecutor.wrap(ExecutorFactory.newExecutor(this.getClass().getSimpleName() + " Executor"));
 
         cachedAnalyzer = Caffeine.newBuilder()
                                  .scheduler(Scheduler.systemScheduler())
