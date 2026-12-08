@@ -60,7 +60,6 @@ dependencies {
 }
 
 run.enabled = false
-jar.enabled = false
 startScripts.enabled = false
 distTar.enabled = false
 distZip.enabled = false
