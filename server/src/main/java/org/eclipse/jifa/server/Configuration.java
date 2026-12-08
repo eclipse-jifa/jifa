@@ -64,6 +64,11 @@ public class Configuration {
     private Path storagePath;
 
     /**
+     * Whether scheduled storage cleanup and synchronization are enabled.
+     */
+    private boolean storageMaintenanceEnabled = true;
+
+    /**
      * The database host
      */
     private String databaseHost;
