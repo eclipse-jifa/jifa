@@ -19,6 +19,7 @@ import org.eclipse.jifa.common.domain.exception.ErrorCode;
 import org.eclipse.jifa.common.domain.exception.ErrorCodeAccessor;
 import org.eclipse.jifa.common.enums.CommonErrorCode;
 import org.eclipse.jifa.server.Constant;
+import org.eclipse.jifa.server.domain.exception.ErrorDetailsAccessor;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -26,17 +27,20 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 public class ErrorUtil {
 
     public static byte[] toJson(Throwable throwable) {
-        return buildJsonBytes(getErrorCodeOf(throwable).name(), getMessage(throwable));
+        return buildJsonBytes(getErrorCodeOf(throwable).name(), getMessage(throwable), getDetails(throwable));
     }
 
     public static byte[] toJson(ErrorCode errorCode, String message) {
-        return buildJsonBytes(errorCode.name(), message);
+        return buildJsonBytes(errorCode.name(), message, null);
     }
     
-    private static byte[] buildJsonBytes(String errorCode, String message) {
+    private static byte[] buildJsonBytes(String errorCode, String message, JsonObject details) {
         JsonObject json = new JsonObject();
         json.addProperty("errorCode", errorCode);
         json.addProperty("message", message);
+        if (details != null) {
+            json.add("details", details);
+        }
         return json.toString().getBytes(Constant.CHARSET);
     }
 
@@ -92,6 +96,15 @@ public class ErrorUtil {
             log.error("Error occurred while converting throwable to data", t);
             return null;
         }
+    }
+
+    private static JsonObject getDetails(Throwable throwable) {
+        for (Throwable current = throwable; current != null; current = current.getCause()) {
+            if (current instanceof ErrorDetailsAccessor accessor) {
+                return accessor.errorDetails();
+            }
+        }
+        return null;
     }
 
     private static String map(Throwable t) {
