@@ -33,7 +33,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Optional;
@@ -43,7 +42,6 @@ import static org.eclipse.jifa.server.enums.ServerErrorCode.INCORRECT_PASSWORD;
 import static org.eclipse.jifa.server.enums.ServerErrorCode.USERNAME_EXISTS;
 import static org.eclipse.jifa.server.enums.ServerErrorCode.USER_NOT_FOUND;
 
-@Service
 public class UserServiceImpl extends ConfigurationAccessor implements UserService {
 
     private final TransactionTemplate transactionTemplate;
