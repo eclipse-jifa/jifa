@@ -18,10 +18,6 @@ plugins {
 apply from: "$rootDir/gradle/java.gradle"
 apply plugin: 'io.spring.dependency-management'
 
-springBoot {
-    applicationName = 'jifa'
-}
-
 dependencies {
     implementation project(':common')
     implementation project(':analysis')
@@ -64,7 +60,14 @@ startScripts.enabled = false
 distTar.enabled = false
 distZip.enabled = false
 
-mainClassName = 'org.eclipse.jifa.server.Launcher'
+application {
+    applicationName = 'jifa'
+    mainClass = 'org.eclipse.jifa.server.Launcher'
+    // for kryo
+    applicationDefaultJvmArgs = ['--add-opens=java.base/java.lang=ALL-UNNAMED',
+                                 '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
+                                 '-Djdk.util.zip.disableZip64ExtraFieldValidation=true']
+}
 
 tasks.named('compileJava') {
     inputs.files(tasks.named('processResources'))
@@ -86,11 +89,6 @@ tasks.named("clean") {
     delete(projectDir.toPath().resolve("src/main/resources/static"))
 }
 
-// for kryo
-applicationDefaultJvmArgs = ['--add-opens=java.base/java.lang=ALL-UNNAMED',
-                             '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
-                             '-Djdk.util.zip.disableZip64ExtraFieldValidation=true']
-
 static void setJvmOptions(BootRun bootRun) {
     bootRun.jvmArgs('--add-opens=java.base/java.lang=ALL-UNNAMED',
             '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
@@ -108,7 +106,7 @@ static void setDatabase(BootRun bootRun) {
 tasks.register('runStandaloneWorker', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=standalone-worker', '--jifa.open-browser-when-ready=true')
     setJvmOptions(it)
@@ -117,7 +115,7 @@ tasks.register('runStandaloneWorker', BootRun) {
 tasks.register('runStandaloneWorkerWithMysql', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=standalone-worker', '--jifa.open-browser-when-ready=true')
     setJvmOptions(it)
@@ -127,7 +125,7 @@ tasks.register('runStandaloneWorkerWithMysql', BootRun) {
 tasks.register('runMaster', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=master')
     setJvmOptions(it)
@@ -137,7 +135,7 @@ tasks.register('runMaster', BootRun) {
 tasks.register('runStaticWorker', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=static-worker', '--jifa.port=9102')
     setJvmOptions(it)
