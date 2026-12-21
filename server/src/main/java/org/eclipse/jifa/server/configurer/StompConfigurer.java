@@ -74,7 +74,7 @@ public class StompConfigurer extends ConfigurationAccessor implements WebSocketM
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint(Constant.STOMP_ENDPOINT).setAllowedOrigins("*");
+        registry.addEndpoint(Constant.STOMP_ENDPOINT).setAllowedOrigins(config.getStompAllowedOrigins());
     }
 
     @Override

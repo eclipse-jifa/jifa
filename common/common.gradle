@@ -21,4 +21,7 @@ dependencies {
     api 'commons-io:commons-io:2.13.0'
     api 'com.google.guava:guava:30.0-jre'
     api 'com.google.code.gson:gson:2.8.9'
+
+    // Provide the upstream server's SLF4J implementation for MDC tests.
+    testRuntimeOnly 'ch.qos.logback:logback-classic:1.5.34'
 }

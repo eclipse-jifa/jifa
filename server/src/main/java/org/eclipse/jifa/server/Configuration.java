@@ -64,6 +64,11 @@ public class Configuration {
     private Path storagePath;
 
     /**
+     * Whether scheduled storage cleanup and synchronization are enabled.
+     */
+    private boolean storageMaintenanceEnabled = true;
+
+    /**
      * The database host
      */
     private String databaseHost;
@@ -172,6 +177,13 @@ public class Configuration {
      * Use this to allow integration with custom security filters.
      */
     private boolean securityFiltersEnabled = true;
+
+    /**
+     * Origins allowed to open the STOMP endpoint. Default is any origin.
+     *
+     * Set this to the origins that serve the Jifa frontend.
+     */
+    private String[] stompAllowedOrigins = {"*"};
 
     /**
      * Whether to enable the experimental MCP endpoint.

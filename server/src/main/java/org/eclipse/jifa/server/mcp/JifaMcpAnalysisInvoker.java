@@ -12,8 +12,6 @@
  ********************************************************************************/
 package org.eclipse.jifa.server.mcp;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.eclipse.jifa.common.util.GsonHolder;
@@ -21,8 +19,10 @@ import org.eclipse.jifa.server.domain.dto.AnalysisApiRequest;
 import org.eclipse.jifa.server.enums.FileType;
 import org.eclipse.jifa.server.service.AnalysisApiService;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -108,7 +108,7 @@ final class JifaMcpAnalysisInvoker {
 
         try {
             return objectMapper.readValue(payload, Object.class);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to decode analysis API '" + api + "' response", e);
         }
     }

@@ -40,6 +40,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jifa.common.enums.CommonErrorCode;
 import org.eclipse.jifa.common.util.ExecutorFactory;
+import org.eclipse.jifa.common.util.MdcAwareExecutor;
 import org.eclipse.jifa.common.util.Validate;
 import org.eclipse.jifa.server.ConfigurationAccessor;
 import org.eclipse.jifa.server.domain.dto.FileTransferRequest;
@@ -47,7 +48,6 @@ import org.eclipse.jifa.server.enums.FileType;
 import org.eclipse.jifa.server.service.CipherService;
 import org.eclipse.jifa.server.service.StorageService;
 import org.eclipse.jifa.server.support.FileTransferListener;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileOutputStream;
@@ -68,7 +68,6 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicLong;
 
-@Service
 public class StorageServiceImpl extends ConfigurationAccessor implements StorageService {
 
     private final CipherService cipherService;
@@ -123,7 +122,7 @@ public class StorageServiceImpl extends ConfigurationAccessor implements Storage
             }
         };
 
-        executor = ExecutorFactory.newExecutor("File Transfer");
+        executor = MdcAwareExecutor.wrap(ExecutorFactory.newExecutor("File Transfer"));
         available = true;
     }
 
@@ -321,7 +320,14 @@ public class StorageServiceImpl extends ConfigurationAccessor implements Storage
     }
 
     private void transferByURL(FileTransferRequest request, Path destination, FileTransferListener listener) throws IOException {
-        URLConnection conn = new java.net.URL(request.getUrl()).openConnection();
+        java.net.URL url = new java.net.URL(request.getUrl());
+        String protocol = url.getProtocol();
+        // Only http(s) is allowed. Reject schemes such as file, jar, ftp, etc. to
+        // prevent reading arbitrary local files (or other resources) on the host.
+        Validate.isTrue(("http".equalsIgnoreCase(protocol) || "https".equalsIgnoreCase(protocol))
+                        && StringUtils.isNotBlank(url.getHost()),
+                        CommonErrorCode.ILLEGAL_ARGUMENT, "Only http and https URLs are supported");
+        URLConnection conn = url.openConnection();
         listener.fireTotalSize(Math.max(conn.getContentLengthLong(), 0));
         try (InputStream in = conn.getInputStream();
              OutputStream out = new FileOutputStream(destination.toFile())) {

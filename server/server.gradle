@@ -12,15 +12,11 @@
  ********************************************************************************/
 plugins {
     id 'application'
-    id "org.springframework.boot" version "3.3.11"
+    id "org.springframework.boot" version "4.1.0"
 }
 
 apply from: "$rootDir/gradle/java.gradle"
 apply plugin: 'io.spring.dependency-management'
-
-springBoot {
-    applicationName = 'jifa'
-}
 
 dependencies {
     implementation project(':common')
@@ -41,7 +37,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
 
     annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
-    implementation 'org.springframework.retry:spring-retry'
+    implementation 'org.springframework.retry:spring-retry:2.0.12'
 
     implementation 'io.kubernetes:client-java:20.0.0'
 
@@ -55,19 +51,26 @@ dependencies {
     implementation 'com.amazonaws:aws-java-sdk-s3:1.12.657'
 
     implementation 'io.modelcontextprotocol.sdk:mcp-core:1.1.0'
-    implementation 'io.modelcontextprotocol.sdk:mcp-json-jackson2:1.1.0'
+    implementation 'io.modelcontextprotocol.sdk:mcp-json-jackson3:1.1.0'
 
     // test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 }
 
 run.enabled = false
-jar.enabled = false
 startScripts.enabled = false
 distTar.enabled = false
 distZip.enabled = false
 
-mainClassName = 'org.eclipse.jifa.server.Launcher'
+application {
+    applicationName = 'jifa'
+    mainClass = 'org.eclipse.jifa.server.Launcher'
+    // for kryo
+    applicationDefaultJvmArgs = ['--add-opens=java.base/java.lang=ALL-UNNAMED',
+                                 '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
+                                 '-Djdk.util.zip.disableZip64ExtraFieldValidation=true']
+}
 
 tasks.named('compileJava') {
     inputs.files(tasks.named('processResources'))
@@ -89,11 +92,6 @@ tasks.named("clean") {
     delete(projectDir.toPath().resolve("src/main/resources/static"))
 }
 
-// for kryo
-applicationDefaultJvmArgs = ['--add-opens=java.base/java.lang=ALL-UNNAMED',
-                             '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
-                             '-Djdk.util.zip.disableZip64ExtraFieldValidation=true']
-
 static void setJvmOptions(BootRun bootRun) {
     bootRun.jvmArgs('--add-opens=java.base/java.lang=ALL-UNNAMED',
             '--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED',
@@ -111,7 +109,7 @@ static void setDatabase(BootRun bootRun) {
 tasks.register('runStandaloneWorker', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=standalone-worker', '--jifa.open-browser-when-ready=true')
     setJvmOptions(it)
@@ -120,7 +118,7 @@ tasks.register('runStandaloneWorker', BootRun) {
 tasks.register('runStandaloneWorkerWithMysql', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=standalone-worker', '--jifa.open-browser-when-ready=true')
     setJvmOptions(it)
@@ -130,7 +128,7 @@ tasks.register('runStandaloneWorkerWithMysql', BootRun) {
 tasks.register('runMaster', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=master')
     setJvmOptions(it)
@@ -140,7 +138,7 @@ tasks.register('runMaster', BootRun) {
 tasks.register('runStaticWorker', BootRun) {
     group('jifa')
     classpath(project.sourceSets.main.runtimeClasspath)
-    mainClass.convention(mainClassName)
+    mainClass.convention(application.mainClass)
 
     args('--jifa.role=static-worker', '--jifa.port=9102')
     setJvmOptions(it)

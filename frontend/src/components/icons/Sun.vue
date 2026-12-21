@@ -10,7 +10,7 @@
 
     SPDX-License-Identifier: EPL-2.0
  -->
-<script setup lang="=ts"></script>
+<script setup lang="ts"></script>
 <template>
   <!-- https://www.svgrepo.com -->
   <svg

@@ -12,14 +12,14 @@
  ********************************************************************************/
 package org.eclipse.jifa.server.mcp;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jifa.server.domain.dto.FileView;
 import org.eclipse.jifa.server.enums.FileType;
 import org.eclipse.jifa.server.mcp.dto.McpAnalysisSummary;
 import org.eclipse.jifa.server.mcp.dto.McpFinding;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

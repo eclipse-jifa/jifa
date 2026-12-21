@@ -25,5 +25,5 @@ dependencies {
     implementation 'org.openjdk.jmc:flightrecorder:8.2.0'
     implementation 'org.openjdk.jmc:flightrecorder.rules:8.2.0'
     implementation 'org.openjdk.jmc:flightrecorder.rules.jdk:8.2.0'
-    implementation group: 'org.ow2.asm', name: 'asm', version: '9.3'
+    implementation 'org.ow2.asm:asm:9.3'
 }

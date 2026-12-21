@@ -800,7 +800,7 @@ function pollProgress(log) {
 
         analysisCounter.value--;
       });
-    } else if ('IN_PROGRESS') {
+    } else if (progress.state === 'IN_PROGRESS') {
       setTimeout(() => pollProgress(log), 1000);
     }
   });
