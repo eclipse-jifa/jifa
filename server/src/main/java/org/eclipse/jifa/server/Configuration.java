@@ -185,6 +185,11 @@ public class Configuration {
      */
     private String[] stompAllowedOrigins = {"*"};
 
+    /**
+     * Whether to enable the experimental MCP endpoint.
+     */
+    private boolean mcpEnabled = false;
+
     @PostConstruct
     private void init() {
         if (role == Role.MASTER) {
